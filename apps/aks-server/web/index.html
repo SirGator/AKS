@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AKS Studio</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">A</span> AKS Studio</div>
+    <form id="sessionForm" class="session">
+      <label class="sr-only" for="token">Zugriffstoken</label>
+      <input id="token" type="password" placeholder="Zugriffstoken" autocomplete="off" required>
+      <button class="primary">Verbinden</button>
+    </form>
+    <div id="sessionInfo" class="session" hidden>
+      <span id="identity"></span><button id="disconnect" type="button">Trennen</button>
+    </div>
+  </header>
+  <div id="workspace" class="workspace">
+    <aside class="library" aria-label="Bibliothek">
+      <div class="library-heading">
+        <h2>Bibliothek</h2>
+        <button id="newDocument" class="primary" type="button" hidden>Neues Objekt</button>
+      </div>
+      <form id="searchForm" class="search" hidden>
+        <label class="sr-only" for="query">Bibliothek durchsuchen</label>
+        <div class="row"><input id="query" type="search" placeholder="Wissen durchsuchen" maxlength="4096" required><button>Suchen</button></div>
+        <details>
+          <summary>Suchoptionen</summary>
+          <div class="field-grid">
+            <label>Modus<select id="mode"><option value="hybrid">Hybrid</option><option value="lexical">Stichwörter</option><option value="semantic">Semantisch</option></select></label>
+            <label>Vektorraum<input id="searchSpace" list="spaceOptions" value="baseline-v1"></label>
+          </div>
+          <label id="kindFilter">Objekttyp<input id="searchKind" placeholder="Alle Typen"></label>
+          <label id="timeFilter">Gültig zum Zeitpunkt<input id="searchTime" type="datetime-local"></label>
+        </details>
+      </form>
+      <nav id="libraryNav" class="library-nav" aria-label="Sammlungen" hidden>
+        <button id="recent" type="button" aria-pressed="true">Objekte</button>
+        <button id="archiveList" type="button" aria-pressed="false" hidden>Archiv</button>
+        <button id="importDocument" type="button" hidden>Importieren</button>
+      </nav>
+      <p id="libraryEmpty" class="muted">Melde dich an, um Objekte zu öffnen.</p>
+      <ul id="results" class="results" aria-label="Sichtbare Objekte"></ul>
+      <div id="pagination" class="pagination" hidden>
+        <button id="previousPage" type="button">Zurück</button><span id="pageNumber"></span><button id="nextPage" type="button">Weiter</button>
+      </div>
+    </aside>
+    <main class="workbench" id="workbench">
+      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+      <section id="welcome" class="empty-state">
+        <h1 id="welcomeTitle">Dein Wissensarbeitsplatz</h1>
+        <p id="welcomeText">Verbinde dich mit deinem AKS-Zugriffstoken.</p>
+      </section>
+      <article id="documentView" hidden>
+        <div class="document-heading">
+          <p id="documentType" class="document-type"></p>
+          <h1 id="documentTitle"></h1>
+          <p id="documentMeta" class="muted"></p>
+          <div class="toolbar">
+            <button id="editDocument" class="primary" type="button" hidden>Bearbeiten</button>
+            <button id="refreshDocument" type="button">Neu laden</button>
+            <button id="exportDocument" type="button">JSON exportieren</button>
+            <button id="archiveDocument" class="quiet-danger" type="button" hidden>Archivieren</button>
+            <button id="restoreDocument" class="primary" type="button" hidden>Wiederherstellen</button>
+          </div>
+        </div>
+        <pre id="documentContent" class="document-content"></pre>
+        <details id="objectMetadata" class="object-metadata" hidden>
+          <summary>Metadaten und Quellen</summary><pre id="metadataContent"></pre>
+        </details>
+        <nav class="document-nav" id="documentNav" aria-label="Objektwerkzeuge">
+          <button id="tabGraph" type="button" aria-pressed="true">Beziehungen</button>
+          <button id="tabHistory" type="button" aria-pressed="false" hidden>Revisionen</button>
+          <button id="tabRelease" type="button" aria-pressed="false" hidden>Freigabe</button>
+          <button id="tabSemantic" type="button" aria-pressed="false" hidden>Semantik</button>
+        </nav>
+        <section id="graphPanel" class="tool-panel" aria-labelledby="tabGraph">
+          <div class="section-heading"><h2>Beziehungsgraph</h2><button id="loadGraph" type="button">Graph laden</button></div>
+          <div id="graphResults"></div>
+          <form id="relationForm" hidden>
+            <div class="field-grid">
+              <label>Ziel-ID<input id="relationTarget" list="objectOptions" placeholder="UUID des Zielobjekts" required></label>
+              <label>Beziehung<input id="relationKind" value="related_to" pattern="[A-Za-z0-9_:.\-]+" maxlength="80" required></label>
+            </div>
+            <button>Beziehung hinzufügen</button>
+          </form>
+        </section>
+        <section id="historyPanel" class="tool-panel" aria-labelledby="tabHistory" hidden>
+          <div class="section-heading"><h2>Revisionen</h2><button id="loadHistory" type="button">Revisionen laden</button></div>
+          <ul id="historyResults" class="history-list"></ul>
+          <button id="olderHistory" type="button" hidden>Ältere Revisionen</button>
+          <section id="revisionPreview" class="preview" hidden>
+            <h3 id="revisionTitle"></h3><pre id="revisionContent"></pre>
+            <button id="restoreRevision" class="primary" type="button">Stand wiederherstellen</button>
+          </section>
+        </section>
+        <section id="releasePanel" class="tool-panel" aria-labelledby="tabRelease" hidden>
+          <div class="section-heading"><h2>Freigabe für Artefaktzugriff</h2><button id="loadRelease" type="button">Freigabe laden</button></div>
+          <p id="releaseState" class="muted">Nur die hier eingetragenen Inhalte werden freigegeben.</p>
+          <form id="projectionForm">
+            <label>Freigegebener Titel<input id="projectionTitle" maxlength="512" required></label>
+            <label>Freigegebene Zusammenfassung<textarea id="projectionSummary" rows="4" maxlength="8192" required></textarea></label>
+            <div class="toolbar"><button class="primary">Freigeben</button><button id="revoke" class="quiet-danger" type="button">Freigabe entziehen</button></div>
+          </form>
+        </section>
+        <section id="semanticPanel" class="tool-panel" aria-labelledby="tabSemantic" hidden>
+          <h2>Semantische Korrektur</h2>
+          <form id="moveForm">
+            <div class="field-grid">
+              <label>Ziel-ID<input id="semanticTarget" list="objectOptions" placeholder="UUID des Zielobjekts" required></label>
+              <label>Vektorraum<input id="semanticSpace" list="spaceOptions" value="baseline-v1" required></label>
+              <label>Richtung<select id="direction"><option value="towards">Annähern</option><option value="away">Entfernen</option></select></label>
+              <label>Stärke<input id="strength" type="number" min="0" max="0.25" step="0.01" value="0.10" required></label>
+            </div>
+            <div class="toolbar">
+              <button value="preview">Simulieren</button><button class="primary" value="commit">Anwenden</button>
+              <button id="reset" type="button">Semantik zurücksetzen</button>
+            </div>
+          </form>
+          <output id="semanticResult" class="muted"></output>
+        </section>
+      </article>
+      <section id="editorView" hidden>
+        <h1 id="editorTitle">Neues Wissensobjekt</h1>
+        <form id="editorForm">
+          <label>Titel<input id="title" maxlength="512" required></label>
+          <div class="field-grid">
+            <label>Objekttyp<select id="kind" required></select></label>
+            <label>Sensibilität<select id="sensitivity"><option value="internal">Intern</option><option value="restricted">Vertraulich</option><option value="public">Öffentlich</option></select></label>
+          </div>
+          <label>Inhalt<textarea id="content" rows="13" maxlength="262144" spellcheck="true"></textarea></label>
+          <details id="editorAdvanced">
+            <summary>Metadaten, Quellen und Gültigkeit</summary>
+            <div class="field-grid">
+              <label>Metadaten als JSON<textarea id="metadata" rows="4" spellcheck="false"></textarea></label>
+              <label>Quellen als JSON-Liste<textarea id="evidence" rows="4" placeholder='[{"source":"…"}]' spellcheck="false"></textarea></label>
+              <label>Gültig ab<input id="validFrom" placeholder="2026-01-01T00:00:00Z"></label>
+              <label>Gültig bis<input id="validUntil" placeholder="2026-12-31T23:59:59Z"></label>
+            </div>
+          </details>
+          <div class="toolbar"><button class="primary">Speichern</button><button id="cancelEditor" type="button">Abbrechen</button></div>
+        </form>
+      </section>
+      <section id="importView" hidden>
+        <h1>Textdatei importieren</h1>
+        <form id="importForm">
+          <label>Datei (TXT, Markdown, CSV, JSON)<input id="importFile" type="file" accept=".txt,.md,.markdown,.json,.csv" required></label>
+          <label>Sensibilität<select id="importSensitivity"><option value="restricted">Vertraulich</option><option value="internal">Intern</option><option value="public">Öffentlich</option></select></label>
+          <div class="toolbar"><button>Vorschau laden</button><button id="cancelImport" type="button">Abbrechen</button></div>
+        </form>
+        <section id="importPreview" class="preview" hidden>
+          <h2 id="importTitle"></h2><pre id="importContent"></pre><button id="commitImport" class="primary" type="button">Importieren</button>
+        </section>
+      </section>
+    </main>
+  </div>
+  <datalist id="objectOptions"></datalist><datalist id="spaceOptions"></datalist>
+</body>
+</html>

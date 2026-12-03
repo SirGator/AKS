@@ -1,0 +1,9 @@
+[package]
+name = "aks-embedding"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+aks-domain.workspace = true
+aks-core.workspace = true
+serde_json.workspace = true
+reqwest.workspace = true

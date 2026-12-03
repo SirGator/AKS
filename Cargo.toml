@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["crates/aks-domain", "crates/aks-core", "crates/aks-sqlite", "crates/aks-embedding", "apps/aks-server", "apps/aks-mcp"]
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "UNLICENSED"
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.40", features = ["bundled"] }
+axum = "0.8"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
+aks-domain = { path = "crates/aks-domain" }
+aks-core = { path = "crates/aks-core" }
+aks-sqlite = { path = "crates/aks-sqlite" }
+aks-embedding = { path = "crates/aks-embedding" }

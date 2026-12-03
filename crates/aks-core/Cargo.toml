@@ -1,0 +1,9 @@
+[package]
+name = "aks-core"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+aks-domain.workspace = true
+uuid.workspace = true
+chrono.workspace = true
+serde_json.workspace = true

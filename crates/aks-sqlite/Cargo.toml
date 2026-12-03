@@ -1,0 +1,15 @@
+[package]
+name = "aks-sqlite"
+version.workspace = true
+edition.workspace = true
+[dependencies]
+aks-domain.workspace = true
+aks-core.workspace = true
+rusqlite = { workspace = true, features = ["backup"] }
+serde_json.workspace = true
+serde.workspace = true
+tempfile = "3"
+thiserror.workspace = true
+[dev-dependencies]
+chrono.workspace = true
+aks-embedding.workspace = true
